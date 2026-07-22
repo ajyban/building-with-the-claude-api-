@@ -7,12 +7,29 @@
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <h1>Claude Chat</h1>
-    <div id="messages"></div>
-    <form id="chat-form">
-      <input id="message-input" placeholder="Type a message..." autocomplete="off" />
-      <button type="submit">Send</button>
-    </form>
+    <main class="app-shell">
+      <section class="chat-card" aria-label="Claude chat interface">
+        <header class="chat-header">
+          <div>
+            <p class="eyebrow">AI Companion</p>
+            <h1>Claude Chat</h1>
+          </div>
+          <div class="status-pill">● Online</div>
+        </header>
+
+        <div id="messages" class="messages" aria-live="polite"></div>
+
+        <form id="chat-form" class="chat-form">
+          <input
+            id="message-input"
+            placeholder="Ask me anything..."
+            autocomplete="off"
+            aria-label="Message input"
+          />
+          <button type="submit">Send</button>
+        </form>
+      </section>
+    </main>
 
     <script src="/app.js"></script>
   </body>

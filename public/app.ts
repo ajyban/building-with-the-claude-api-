@@ -4,14 +4,36 @@ const messages = document.getElementById('messages') as HTMLElement | null;
 
 if (form && input && messages) {
   const sessionId = 'session-' + Math.random().toString(36).slice(2, 10);
+  const messageList = messages;
 
   function appendMessage(role: 'user' | 'assistant', text: string): void {
-    const div = document.createElement('div');
-    div.className = 'message';
-    div.innerHTML = `<span class="${role}">${role === 'user' ? 'You' : 'Claude'}:</span> ${text}`;
-    if (messages) {
-      messages.appendChild(div);
-    }
+    const row = document.createElement('div');
+    row.className = `message-row ${role}`;
+
+    const bubble = document.createElement('div');
+    bubble.className = `message-bubble ${role}`;
+
+    const label = document.createElement('div');
+    label.className = 'message-label';
+    label.textContent = role === 'user' ? 'You' : 'Claude';
+
+    const textNode = document.createElement('p');
+    textNode.textContent = text;
+
+    bubble.appendChild(label);
+    bubble.appendChild(textNode);
+    row.appendChild(bubble);
+    messageList.appendChild(row);
+    messageList.scrollTop = messageList.scrollHeight;
+  }
+
+  function showTypingIndicator(): HTMLDivElement {
+    const indicator = document.createElement('div');
+    indicator.className = 'typing-indicator';
+    indicator.innerHTML = '<span></span><span></span><span></span>';
+    messageList.appendChild(indicator);
+    messageList.scrollTop = messageList.scrollHeight;
+    return indicator;
   }
 
   form.addEventListener('submit', async (event: Event) => {
@@ -21,6 +43,13 @@ if (form && input && messages) {
 
     appendMessage('user', text);
     input.value = '';
+
+    const button = form.querySelector('button') as HTMLButtonElement | null;
+    if (button) {
+      button.disabled = true;
+    }
+
+    const typingIndicator = showTypingIndicator();
 
     try {
       const response = await fetch('/api/chat', {
@@ -34,9 +63,16 @@ if (form && input && messages) {
         throw new Error(data.error || 'Request failed');
       }
 
+      typingIndicator.remove();
       appendMessage('assistant', data.reply || '');
     } catch (error) {
+      typingIndicator.remove();
       appendMessage('assistant', error instanceof Error ? error.message : 'Something went wrong');
+    } finally {
+      if (button) {
+        button.disabled = false;
+      }
+      input.focus();
     }
   });
 }
