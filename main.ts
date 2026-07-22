@@ -3,23 +3,43 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-async function main(): Promise<void> {
-  const client = new Anthropic({
+export function createAnthropicClient(): Anthropic {
+  return new Anthropic({
     apiKey: process.env["ANTHROPIC_API_KEY"],
     baseURL: process.env["ANTHROPIC_BASE_URL"]
   });
+}
 
-  const message = await client.messages.create({
+export const anthropicClient = createAnthropicClient();
+
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export async function sendMessageToClaude(history: ChatMessage[]): Promise<string> {
+  const message = await anthropicClient.messages.create({
     max_tokens: 1024,
-    messages: [{ role: "user", content: "Hello, Claude" }],
+    messages: history.map((entry) => ({
+      role: entry.role === 'assistant' ? 'assistant' : 'user',
+      content: entry.content
+    })),
     model: "claude-opus-4-8"
   });
 
-  for (const block of message.content) {
-    if (block.type === "text") {
-      console.log(block.text);
-    }
-  }
+  return message.content
+    .filter((block) => block.type === "text")
+    .map((block) => block.text)
+    .join("\n");
 }
 
-void main();
+async function main(): Promise<void> {
+  const reply = await sendMessageToClaude([
+    { role: 'user', content: 'Hello, Claude' }
+  ]);
+  console.log(reply);
+}
+
+if (require.main === module) {
+  void main();
+}
