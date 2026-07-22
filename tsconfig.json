@@ -11,5 +11,5 @@
     "moduleResolution": "node",
     "resolveJsonModule": true
   },
-  "include": ["*.ts", "public/**/*.ts"]
+  "include": ["*.ts", "public/**/*.ts", "tests/**/*.ts"]
 }

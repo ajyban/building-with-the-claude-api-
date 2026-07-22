@@ -18,10 +18,13 @@ export interface ChatMessage {
 }
 
 export async function sendMessageToClaude(history: ChatMessage[]): Promise<string> {
+  const systemPrompt = "You are a friendly chat assistant. Keep replies concise, natural, and conversational. Avoid long paragraphs and favor short, helpful responses.";
+
   const message = await anthropicClient.messages.create({
     max_tokens: 1024,
+    system: systemPrompt,
     messages: history.map((entry) => ({
-      role: entry.role === 'assistant' ? 'assistant' : 'user',
+      role: entry.role === 'assistant' ? 'assistant' as const : 'user' as const,
       content: entry.content
     })),
     model: "claude-opus-4-8"
